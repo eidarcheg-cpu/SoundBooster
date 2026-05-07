@@ -1,4 +1,4 @@
-name: Build APK
+concurrency: name: Build APK
 
 on:
   push:
@@ -21,13 +21,11 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Generate Gradle Wrapper
-        run: |
-          gradle wrapper --gradle-version 8.2 --distribution-type bin
-          chmod +x ./gradlew
-
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          wget https://services.gradle.org/distributions/gradle-8.2-bin.zip
+          unzip gradle-8.2-bin.zip
+          ./gradle-8.2/bin/gradle assembleDebug --project-dir .
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

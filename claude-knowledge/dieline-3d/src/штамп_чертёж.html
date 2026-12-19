@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Штамп папки для тетрадей</title>
+<meta name="claude:search" content="Параметрический чертёж штампа (развёртки) цельной самозапирающейся папки из гофрокартона для комплекта тетрадей. Заготовка почти прямоугольная: левая половина через треугольный угол-шарнир с двумя бигами под 45° поворачивается на 90°. Вводишь формат и толщину тетрадей, количество и марку гофры — чертёж, вид после поворота и габарит развёртки пересчитываются; выгрузка DXF и SVG. Похоже на dieline book wrap mailer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e9efe9);--mute:light-dark(#4d5e66,#9fb2b8);--sea:light-dark(#bfe3ee,#143340);--board:light-dark(#e6c79a,#6b5233);--board2:light-dark(#c99a5b,#9a7547);--cut:light-dark(#13242e,#f3efe2);--crease:light-dark(#d6127e,#ff5fb0);--dim:light-dark(#a8551b,#e7a06a);--line:light-dark(#d7d9cc,#25404c);--field:light-dark(#fff,#10262f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px}
+header{background:var(--sea)}
+header p{margin:0;color:var(--mute);max-width:72ch}
+.big{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-top:16px}
+.big b{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1}
+.big span{color:var(--mute)}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:12px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:16px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--crease);outline-offset:1px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint{font-size:13px;color:var(--mute);font-weight:400;margin:0}
+button{cursor:pointer;font-weight:600;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.sheet{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px}
+.sheet h3{margin:6px 8px 0;font-size:16px}
+.sheet svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute);padding:6px 8px 2px}
+.legend i{display:inline-block;width:28px;border-top:2px solid var(--cut);vertical-align:middle;margin-right:6px}
+.legend i.c{border-top:2px dashed var(--crease)}.legend i.d{border-top:1px solid var(--dim)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.two p{margin:4px 8px 8px;font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol{padding-left:22px;margin:0}ol li{margin-bottom:6px}
+#msg{font-size:14px;color:var(--mute);min-height:1.4em}
+section{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Штамп папки для тетрадей</h1>
+<p>Цельная самозапирающаяся папка из гофрокартона, как на видео. Заготовка почти прямоугольная: левая половина отрезана прорезью и держится только на треугольном уголке. Уголок складывается по двум бигам под 45°, и половина поворачивается на 90°. Клей не нужен, крышка запирается язычком в прорезь.</p>
+<div class="big"><b id="tot">—</b><span id="totsub">размер развёртки (штампа), мм</span></div>
+</div></header>
+
+<div class="wrap main">
+<form id="f" autocomplete="off">
+<label>Формат тетради
+<select id="fmt">
+<option value="197x260">Тетрадь ёжика — 197 × 260</option>
+<option value="148x210">A5 — 148 × 210</option>
+<option value="210x297">A4 — 210 × 297</option>
+<option value="176x250">B5 — 176 × 250</option>
+<option value="170x205">Школьная — 170 × 205</option>
+<option value="custom">Свой размер</option>
+</select></label>
+<div class="row2">
+<label>Ширина, мм<input id="a" type="number" min="50" max="600" step="1" value="197"></label>
+<label>Высота, мм<input id="b" type="number" min="50" max="800" step="1" value="260"></label>
+</div>
+<div class="row2">
+<label>Тетрадей, шт<input id="n" type="number" min="1" max="30" step="1" value="4"></label>
+<label>Толщина 1 шт, мм<input id="t" type="number" min="0.5" max="50" step="0.5" value="2.5"></label>
+</div>
+<label>Гофрокартон
+<select id="s">
+<option value="1.5">E — микрогофра, 1,5 мм</option>
+<option value="3">B — 3 мм</option>
+<option value="4">C — 4 мм</option>
+<option value="4.5">EB — двухслойный, 4,5 мм</option>
+</select></label>
+<div class="row2">
+<label>Зазор по ширине и высоте, мм<input id="c" type="number" min="0" max="20" step="0.5" value="3"></label>
+<label>Зазор по толщине, мм<input id="ch" type="number" min="0" max="20" step="0.5" value="2"></label>
+</div>
+<p class="hint">Комплект: «Математика 5+» ч. 1 и ч. 2 по 40 стр. (36 + обложка), «По клеточкам» и «Учимся писать» по 36 стр. (32 + обложка). 2,5 мм на тетрадь — расчёт для офсета 80 г с запасом на скрепку. Измерьте готовую стопку и поправьте.</p>
+<div class="btns">
+<button type="button" id="dxf">Скачать DXF</button>
+<button type="button" id="svg" class="ghost">Скачать SVG</button>
+<button type="button" id="cp" class="ghost">Копировать DXF</button>
+</div>
+<div id="msg" role="status"></div>
+</form>
+
+<div>
+<div class="sheet">
+<h3>1. Штамп в развороте</h3>
+<div id="flat"></div>
+<div class="legend"><span><i></i>рез</span><span><i class="c"></i>биговка (сгиб)</span><span><i class="d"></i>размеры, мм</span></div>
+</div>
+<div class="two">
+<div class="sheet"><h3>2. Сложили уголок, половина повернулась на 90°</h3><div id="turn"></div><p>Левая половина перевернулась дважды и легла крестом. Её верхняя часть лежит вторым слоем на дне, треугольник спрятан под ней, отсюда V-вырез.</p></div>
+<div class="sheet"><h3>Уголок-шарнир крупно</h3><div id="zoom"></div><p>Треугольник с прямым углом в точке P. Биги C–Q и C–P расходятся под 45°, по линии P–Q идёт рез. Сгиб по C–Q назад, по C–P вперёд: половина разворачивается на 90°.</p></div>
+</div>
+</div>
+</div>
+
+<section><div class="wrap cols">
+<div>
+<h2>Размеры панелей</h2>
+<table class="stack"><thead><tr><th>Элемент</th><th>Размер, мм</th><th>Назначение</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+<div>
+<h2>Как собирается</h2>
+<ol>
+<li>Сложите треугольный уголок: по бигу C–Q назад, по C–P вперёд. Левая половина повернётся на 90° и ляжет крестом, её верх ляжет вторым слоем на дно.</li>
+<li>Положите стопку тетрадей на дно.</li>
+<li>Поднимите правую стенку и заверните правый клапан на тетради.</li>
+<li>Поднимите левую стенку и заверните длинный левый клапан поверх.</li>
+<li>Поднимите заднюю стенку и заверните верхний клапан.</li>
+<li>Поднимите переднюю стенку, закройте крышку и заведите язычок в прорезь на заднем ребре.</li>
+</ol>
+<h2 style="margin-top:24px">Заметки для штанцмейкера</h2>
+<ol>
+<li>Размеры даны по линиям реза и осям бигов. Внутренний размер считается от тетрадей, припуски на слои картона заложены в высоты стенок.</li>
+<li>Дно двойное, поэтому стенки выше стопки на 3–5 толщин картона.</li>
+<li>Биги C–P и C–Q на уголке сгибаются на 180°. Для гофры B и толще сделайте их двойными (два бига с шагом в толщину картона).</li>
+<li>Технологическое поле на листе (+10 мм на сторону) в габарит не входит. Перед тиражом соберите образец из плоттерной вырубки.</li>
+</ol>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const r1=v=>Math.round(v*10)/10;
+const fm=v=>String(r1(v)).replace('.',',');
+let G=null;
+
+function geom(){
+  const A=+$('a').value||148,B=+$('b').value||210,n=Math.max(1,Math.round(+$('n').value||1)),t=+$('t').value||0;
+  const s=+$('s').value,c=+$('c').value||0,ch=+$('ch').value||0;
+  const L=r1(B+c),W=r1(A+c),H=r1(n*t+ch);
+  const Hs=r1(H+3*s),Hb=r1(H+4*s),Hf=r1(H+5*s),Wl=r1(W+2*s);
+  const T=Math.round(Math.min(35,Math.max(15,Hb-4)));
+  const D=Math.round(Math.max(25,L-2-W-Hb));
+  const top=r1(W+Hb+D);
+  const a=r1(Math.min(top,L-2));
+  const yB=r1(Hf+Wl);
+  const yBL=r1(Math.min(yB,Hs+L-5));
+  const Fl=r1(yBL-Hs);
+  const Fr=Math.round(L*0.25);
+  const q=Math.round(Math.min(W-10,W*0.55)),h=q/2;
+  const xR=r1(L+Hs+Fr);
+  const wT=Math.round(L*0.45),ear=2,neck=3,rad=5,xm=L/2,tl=xm-wT/2,tr=xm+wT/2;
+  const sl=r1(wT+1),sw=r1(s+1);
+  const cut=[],cr=[];
+  const P=(arr,pts,g)=>{for(let i=0;i<pts.length-1;i++)arr.push([pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],g])};
+  // left column
+  P(cut,[[0,-a],[-W,-a],[-W,yBL],[-s,yBL]],'L');
+  if(yBL<yB)P(cut,[[-s,yBL],[-s,yB]],'R');
+  P(cut,[[0,0],[0,Hf],[-s,Hf],[-s,yBL]],'L');
+  cr.push([-W,0,0,0,'L'],[-W,Hs,0,Hs,'L']);
+  // hinge triangle
+  cr.push([0,0,0,-q,'T'],[0,0,-h,-h,'T']);
+  P(cut,[[-h,-h],[0,-q]],'T');
+  // slit above Q / right part left edge
+  P(cut,[[0,-q],[0,-top]],'R');
+  if(a<top)P(cut,[[0,-a],[0,-a]],'L');
+  // inner top flap + back wall
+  P(cut,[[0,-top],[L-5,-top],[L,-top+5],[L,-W-Hb]],'R');
+  P(cut,[[xm-sl/2,-W-Hb-sw/2],[xm+sl/2,-W-Hb-sw/2],[xm+sl/2,-W-Hb+sw/2],[xm-sl/2,-W-Hb+sw/2],[xm-sl/2,-W-Hb-sw/2]],'R');
+  cr.push([0,-W-Hb,xm-sl/2,-W-Hb,'R'],[xm+sl/2,-W-Hb,L,-W-Hb,'R']);
+  P(cut,[[L,-W-Hb],[L,-W]],'R');
+  cr.push([0,-W,L,-W,'R']);
+  // right wall + flap
+  P(cut,[[L,-W],[L+Hs,-W],[L+Hs,-W+1],[xR-5,-W+1],[xR,-W+6],[xR,-6],[xR-5,-1],[L+Hs,-1],[L+Hs,0],[L,0]],'R');
+  cr.push([L,-W,L,0,'R'],[L+Hs,-W+1,L+Hs,-1,'R']);
+  // front wall + lid + tab
+  cr.push([0,0,L,0,'R'],[0,Hf,L,Hf,'R']);
+  P(cut,[[L,0],[L,Hf],[L+s,Hf],[L+s,yB]],'R');
+  const arc=(cx,cy,a0,a1)=>{const o=[];for(let k=0;k<=6;k++){const an=a0+(a1-a0)*k/6;o.push([r1(cx+rad*Math.cos(an)),r1(cy+rad*Math.sin(an))])}return o};
+  const y6=yB+T;
+  const tab=[[tl,yB],[tl,yB+neck],[tl-ear,yB+neck+ear],[tl-ear,y6-rad],...arc(tl-ear+rad,y6-rad,Math.PI,Math.PI/2),[tr+ear-rad,y6],...arc(tr+ear-rad,y6-rad,Math.PI/2,0),[tr+ear,yB+neck+ear],[tr,yB+neck],[tr,yB]];
+  P(cut,[[-s,yB],...tab,[L+s,yB]],'R');
+  cr.push([tl,yB,tr,yB,'R']);
+  // polygons for fill
+  const polyL=[[-W,-a],[0,-a],[0,-q],[-h,-h],[0,0],[0,Hf],[-s,Hf],[-s,yBL],[-W,yBL]];
+  const polyT=[[0,0],[-h,-h],[0,-q]];
+  const polyR=[[0,-top],[L-5,-top],[L,-top+5],[L,-W],[L+Hs,-W],[L+Hs,-W+1],[xR-5,-W+1],[xR,-W+6],[xR,-6],[xR-5,-1],[L+Hs,-1],[L+Hs,0],[L,0],[L,Hf],[L+s,Hf],[L+s,yB],...tab.slice().reverse(),[-s,yB],[-s,Hf],[0,Hf],[0,0]];
+  return {A,B,n,t,s,L,W,H,Hs,Hb,Hf,Wl,T,D,top,a,yB,yBL,Fl,Fr,q,h,xR,wT,sl,sw,xm,X:r1(W+xR),Y:r1(top+y6),x0:-W,y0:-top,y6,cut,cr,polyL,polyT,polyR};
+}
+
+const ln=(l,ox,oy,col,dash,w)=>`<line x1="${r1(l[0]+ox)}" y1="${r1(l[1]+oy)}" x2="${r1(l[2]+ox)}" y2="${r1(l[3]+oy)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`;
+const pg=(p,ox,oy,fill,op)=>`<polygon points="${p.map(v=>r1(v[0]+ox)+','+r1(v[1]+oy)).join(' ')}" fill="${fill}" opacity="${op}"/>`;
+
+function svgFlat(g,file){
+  const m=50,ox=g.W+m+24,oy=g.top+m,VX=g.X+2*m+48,VY=g.Y+2*m+10;
+  const C=file?{cut:'#000',cr:'#d6127e',d:'#a8551b',ink:'#13242e'}:{cut:'var(--cut)',cr:'var(--crease)',d:'var(--dim)',ink:'var(--ink)'};
+  const fs=Math.max(9,Math.min(16,g.X/36));
+  const dims=[];
+  const hd=(xa,xb,y,txt)=>{const yy=y+oy;dims.push(`<g stroke="${C.d}" stroke-width=".7"><line x1="${xa+ox}" y1="${yy}" x2="${xb+ox}" y2="${yy}"/><line x1="${xa+ox}" y1="${yy-4}" x2="${xa+ox}" y2="${yy+4}"/><line x1="${xb+ox}" y1="${yy-4}" x2="${xb+ox}" y2="${yy+4}"/></g><text x="${(xa+xb)/2+ox}" y="${yy-4}" font-size="${fs}" text-anchor="middle" fill="${C.d}">${txt}</text>`)};
+  const vd=(ya,yb,x,txt)=>{const xx=x+ox,cy=(ya+yb)/2+oy;dims.push(`<g stroke="${C.d}" stroke-width=".7"><line x1="${xx}" y1="${ya+oy}" x2="${xx}" y2="${yb+oy}"/><line x1="${xx-4}" y1="${ya+oy}" x2="${xx+4}" y2="${ya+oy}"/><line x1="${xx-4}" y1="${yb+oy}" x2="${xx+4}" y2="${yb+oy}"/></g><text x="${xx-5}" y="${cy}" font-size="${fs}" text-anchor="middle" fill="${C.d}" transform="rotate(-90 ${xx-5} ${cy})">${txt}</text>`)};
+  const yb=g.y6+fs*1.8;
+  hd(-g.W,0,yb,fm(g.W));hd(0,g.L,yb,fm(g.L));hd(g.L,g.L+g.Hs,yb,fm(g.Hs));hd(g.L+g.Hs,g.xR,yb,fm(g.Fr));
+  hd(-g.W,g.xR,g.y6+m-4,'Общая ширина '+fm(g.X));
+  const lx=-g.W-14;
+  if(g.a<g.top)vd(-g.top,-g.a,lx,fm(g.top-g.a));
+  vd(-g.a,0,lx,fm(g.a));vd(0,g.Hs,lx,fm(g.Hs));vd(g.Hs,g.yBL,lx,fm(g.Fl));
+  const rx=g.xR+14;
+  vd(-g.top,-g.W-g.Hb,rx,fm(g.D));vd(-g.W-g.Hb,-g.W,rx,fm(g.Hb));vd(-g.W,0,rx,fm(g.W));vd(0,g.Hf,rx,fm(g.Hf));vd(g.Hf,g.yB,rx,fm(g.Wl));vd(g.yB,g.y6,rx,fm(g.T));
+  vd(-g.top,g.y6,g.xR+m+18,'Общая высота '+fm(g.Y));
+  const lab=(x,y,t,k)=>`<text x="${x+ox}" y="${y+oy}" font-size="${fs*(k||1)}" text-anchor="middle" fill="${C.ink}" opacity=".75">${t}</text>`;
+  const labs=[
+    lab(g.L/2,-g.W-g.Hb-g.D/2+fs/3,'верхний клапан',.85),lab(g.L/2,-g.W-g.Hb/2+fs/3,'задняя стенка',.8),
+    lab(g.L/2,-g.W/2,'ДНО'),lab(g.L/2,-g.W/2+fs*1.3,fm(g.L)+' × '+fm(g.W),.85),
+    lab(g.L+g.Hs+g.Fr/2,-g.W/2,'клапан',.85),lab(g.L/2,g.Hf/2+fs/3,'передняя стенка',.8),
+    lab(g.L/2,g.Hf+g.Wl/2,'КРЫШКА'),lab(g.xm,g.yB+g.T/2+fs/3,'язычок',.8),
+    lab(-g.W/2,-g.a/2-fs*.6,'второе дно',.85),lab(-g.W/2,-g.a/2+fs*.7,'(ляжет на дно)',.7),
+    lab(-g.W/2,g.Hs/2+fs/3,'левая стенка',.8),lab(-g.W/2,g.Hs+g.Fl/2,'левый клапан'),
+    `<text x="${ox+4}" y="${oy-g.q-4}" font-size="${fs*.8}" fill="${C.cr}">Q</text>`,
+    `<text x="${ox-g.h-fs}" y="${oy-g.h}" font-size="${fs*.8}" fill="${C.cr}">P</text>`,
+    `<text x="${ox+4}" y="${oy+fs}" font-size="${fs*.8}" fill="${C.cr}">C</text>`
+  ];
+  const fill=file?'':pg(g.polyL,ox,oy,'var(--board)',.45)+pg(g.polyR,ox,oy,'var(--board)',.45)+pg(g.polyT,ox,oy,'var(--crease)',.25);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VX} ${VY}" ${file?`width="${VX}mm" height="${VY}mm"`:'role="img" aria-label="Чертёж развёртки штампа"'} font-family="Overpass,Arial,sans-serif">${fill}${g.cr.map(l=>ln(l,ox,oy,C.cr,'6 4',1.4)).join('')}${g.cut.map(l=>ln(l,ox,oy,C.cut,'',1.6)).join('')}${dims.join('')}${labs.join('')}</svg>`;
+}
+
+// state after hinge fold: left column rotated 90° clockwise about C, triangle mirrored over x=0
+const rot=p=>[-p[1],p[0]];
+const mir=p=>[-p[0],p[1]];
+function svgTurn(g){
+  const pL=g.polyL.map(rot),pT=g.polyT.map(mir);
+  const all=[...g.polyR,...pL];
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=12;
+  const ox=-x0+m,oy=-y0+m;
+  const rl=l=>{const a=rot([l[0],l[1]]),b=rot([l[2],l[3]]);return[a[0],a[1],b[0],b[1]]};
+  const crR=g.cr.filter(l=>l[4]==='R'),crL=g.cr.filter(l=>l[4]==='L').map(rl);
+  const fs=Math.max(9,Math.min(16,(x1-x0)/30));
+  const t=(x,y,s,k)=>`<text x="${x+ox}" y="${y+oy}" font-size="${fs*(k||1)}" text-anchor="middle" fill="var(--ink)">${s}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x1-x0+2*m} ${y1-y0+2*m}" role="img" aria-label="Заготовка после поворота половины" font-family="Overpass,Arial,sans-serif">
+  ${pg(g.polyR,ox,oy,'var(--board)',.55)}<polygon points="${g.polyR.map(v=>r1(v[0]+ox)+','+r1(v[1]+oy)).join(' ')}" fill="none" stroke="var(--cut)" stroke-width="1.4"/>
+  ${crR.map(l=>ln(l,ox,oy,'var(--crease)','6 4',1.2)).join('')}
+  ${pg(pT,ox,oy,'var(--crease)',.3)}
+  <polygon points="${pL.map(v=>r1(v[0]+ox)+','+r1(v[1]+oy)).join(' ')}" fill="var(--board2)" fill-opacity=".85" stroke="var(--cut)" stroke-width="1.6"/>
+  ${crL.map(l=>ln(l,ox,oy,'var(--crease)','6 4',1.2)).join('')}
+  ${t(-g.Hs-g.Fl/2,-g.W/2,'левый клапан',.9)}${t(g.a/2,-g.W/2-fs*.3,'второе дно',.9)}${t(g.L/2,g.Hf+g.Wl/2,'крышка',.9)}${t(g.q/2,-g.q*0.18,'V',.9)}
+  </svg>`;
+}
+
+function svgZoom(g){
+  const k=g.q,m=k*0.25,ox=k*0.7+m,oy=k+m,VX=k*1.4+2*m,VY=k*1.35+2*m;
+  const fs=k/9;
+  const segs=[...g.cut,...g.cr];
+  const isCr=l=>g.cr.includes(l);
+  const t=(x,y,s)=>`<text x="${x+ox}" y="${y+oy}" font-size="${fs}" fill="var(--crease)" font-weight="700">${s}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VX} ${VY}" role="img" aria-label="Уголок-шарнир" font-family="Overpass,Arial,sans-serif">
+  <defs><clipPath id="zc"><rect x="${ox-k*0.7}" y="${oy-k-m*0.6}" width="${k*1.4}" height="${k*1.35+m*0.6}"/></clipPath></defs>
+  <rect x="${ox-k*0.7}" y="${oy-k-m*0.6}" width="${k*1.4}" height="${k*1.35+m*0.6}" fill="var(--board)" opacity=".45"/>
+  ${pg(g.polyT,ox,oy,'var(--crease)',.25)}
+  <g clip-path="url(#zc)">${segs.map(l=>isCr(l)?ln(l,ox,oy,'var(--crease)','6 4',1.6):ln(l,ox,oy,'var(--cut)','',1.8)).join('')}</g>
+  ${t(4,fs,'C')}${t(4,-k+fs*.3,'Q')}${t(-g.h-fs*1.1,-g.h,'P')}
+  <text x="${ox-g.h/2-fs*2.6}" y="${oy-g.h/2+fs*0.9}" font-size="${fs*.8}" fill="var(--dim)">45°</text>
+  <text x="${ox+fs*.4}" y="${oy-k/2}" font-size="${fs*.8}" fill="var(--dim)">CQ = ${fm(g.q)}</text>
+  <text x="${ox-g.h-fs*2}" y="${oy-g.h-fs*1.6}" font-size="${fs*.8}" fill="var(--dim)">CP = PQ = ${fm(g.q/Math.SQRT2)}</text>
+  <text x="${ox+fs*.4}" y="${oy+k*0.28}" font-size="${fs*.75}" fill="var(--mute)">рез вниз</text>
+  <text x="${ox+fs*.4}" y="${oy-k-fs*.6}" font-size="${fs*.75}" fill="var(--mute)">рез вверх</text>
+  </svg>`;
+}
+
+function dxfStr(g){
+  const o=['0','SECTION','2','TABLES','0','TABLE','2','LAYER','70','2',
+  '0','LAYER','2','CUT','70','0','62','1','6','CONTINUOUS',
+  '0','LAYER','2','CREASE','70','0','62','5','6','CONTINUOUS','0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES'];
+  const add=(l,ly)=>{if(l[0]===l[2]&&l[1]===l[3])return;o.push('0','LINE','8',ly,'10',(l[0]+g.W).toFixed(2),'20',(g.y6-l[1]).toFixed(2),'30','0','11',(l[2]+g.W).toFixed(2),'21',(g.y6-l[3]).toFixed(2),'31','0')};
+  g.cut.forEach(l=>add(l,'CUT'));g.cr.forEach(l=>add(l,'CREASE'));
+  o.push('0','ENDSEC','0','EOF');return o.join('\r\n');
+}
+
+function draw(){
+  G=geom();const g=G;
+  $('flat').innerHTML=svgFlat(g,false);
+  $('turn').innerHTML=svgTurn(g);
+  $('zoom').innerHTML=svgZoom(g);
+  $('tot').textContent=fm(g.X)+' × '+fm(g.Y);
+  $('totsub').textContent=`мм, развёртка вместе с язычком. Внутри ${fm(g.L)} × ${fm(g.W)} × ${fm(g.H)}, ${g.n} тетр. по ${fm(g.t)} мм`;
+  const rows=[
+    ['Дно',fm(g.L)+' × '+fm(g.W),'Тетрадь плюс зазор'],
+    ['Второе дно',fm(g.a)+' × '+fm(g.W),'Верх левой половины, после поворота ложится на дно'],
+    ['Уголок-шарнир','CQ '+fm(g.q)+', катеты '+fm(g.q/Math.SQRT2),'Биги C–Q и C–P под 45°, рез P–Q'],
+    ['Боковые стенки',fm(g.Hs),'Стопка плюс 3 толщины картона'],
+    ['Левый клапан',fm(g.Fl)+' × '+fm(g.W),'Длинный, ложится поверх правого'],
+    ['Правый клапан',fm(g.Fr)+' × '+fm(g.W-2),'Углы срезаны 5 мм'],
+    ['Задняя стенка',fm(g.Hb),'Стопка плюс 4 толщины'],
+    ['Верхний клапан',fm(g.L)+' × '+fm(g.D),'Ложится поверх боковых клапанов'],
+    ['Передняя стенка',fm(g.Hf),'Стопка плюс 5 толщин, крышка ложится сверху'],
+    ['Крышка',fm(g.L+2*g.s)+' × '+fm(g.Wl),'Перекрывает стенки по наружному размеру'],
+    ['Язычок',fm(g.wT)+' × '+fm(g.T),'Плечики +2 мм на сторону, скругление R5'],
+    ['Прорезь под язычок',fm(g.sl)+' × '+fm(g.sw),'На сгибе задней стенки и верхнего клапана'],
+    ['Наружный размер папки','≈ '+fm(g.L+2*g.s)+' × '+fm(g.W+2*g.s)+' × '+fm(g.Hf+g.s),'Ориентировочно']
+  ];
+  $('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  try{localStorage.setItem('die-folder-v2',JSON.stringify(['fmt','a','b','n','t','s','c','ch'].reduce((m,k)=>(m[k]=$(k).value,m),{})))}catch(e){}
+}
+
+try{const sv=JSON.parse(localStorage.getItem('die-folder-v2')||'null');if(sv)for(const k in sv)if($(k))$(k).value=sv[k]}catch(e){}
+
+$('fmt').addEventListener('change',()=>{const v=$('fmt').value;if(v!=='custom'){const[p,q]=v.split('x');$('a').value=p;$('b').value=q}draw()});
+['a','b'].forEach(k=>$(k).addEventListener('input',()=>{$('fmt').value='custom';draw()}));
+['n','t','s','c','ch'].forEach(k=>$(k).addEventListener('input',draw));
+$('f').addEventListener('submit',e=>e.preventDefault());
+
+let dl=null;
+const msg=t=>{$('msg').textContent=t};
+async function save(name,data){
+  if(!dl){msg('Скачивание здесь недоступно. Нажмите «Копировать DXF» и вставьте текст в файл .dxf.');return}
+  try{await dl.save({filename:name,data});msg('Файл '+name+' сохранён.')}catch(e){msg('Сохранение отменено.')}
+}
+const base=()=>`shtamp_papka_${Math.round(G.X)}x${Math.round(G.Y)}`;
+$('dxf').addEventListener('click',()=>save(base()+'.dxf',dxfStr(G)));
+$('svg').addEventListener('click',()=>save(base()+'.svg',svgFlat(G,true)));
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dxfStr(G));msg('DXF скопирован в буфер обмена.')}catch(e){msg('Не удалось скопировать.')}});
+
+draw();
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+}
+</script>
+</body>
+</html>

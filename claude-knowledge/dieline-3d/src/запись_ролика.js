@@ -1,0 +1,40 @@
+const {chromium}=require('playwright');
+const D='/tmp/claude-0/s/026085062371/scratchpad';
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:1280,height:720}});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route(/three\.min\.js/,r=>r.fulfill({path:D+'/npm/package/build/three.min.js',contentType:'text/javascript'}));
+await p.route(/OrbitControls/,r=>r.fulfill({path:D+'/npm/package/examples/js/controls/OrbitControls.js',contentType:'text/javascript'}));
+await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+D+'/rec/index.html');await p.waitForTimeout(2500);
+await p.evaluate(()=>{document.body.classList.add('clean');REC.ctl.autoRotate=false;REC.size();
+  REC.pose(0.93); window.TP=new THREE.Box3().setFromObject(REC.N.tab.inner.children[0]).getCenter(new THREE.Vector3()); REC.pose(0);});
+const fps=30, ease=x=>x*x*(3-2*x);
+const seq=[];const add=(sec,f)=>{const n=Math.round(sec*fps);for(let i=0;i<n;i++)seq.push(f(i/n))};
+add(1,()=>({t:0,k:0}));
+add(11,u=>({t:0.93*u,k:0}));
+add(1.6,u=>({t:0.93,k:ease(u),lock:1}));
+add(3.5,u=>({t:0.93+0.07*ease(u),k:1,lock:1}));
+add(1.8,()=>({t:1,k:1,lock:1}));
+add(1.6,u=>({t:1,k:1-ease(u)}));
+add(7,u=>({t:1-ease(u),k:0,back:1}));
+add(1,()=>({t:0,k:0,back:1}));
+for(let i=0;i<seq.length;i++){
+  const f=seq[i], ang=0.75+0.6*i/seq.length;
+  await p.evaluate(([f,ang])=>{const R=REC;R.pose(f.t);
+    const bx=new THREE.Box3().setFromObject(R.pack);
+    const ctr=bx.getCenter(new THREE.Vector3()), sz=bx.getSize(new THREE.Vector3());
+    const want=Math.max(520,Math.hypot(sz.x,sz.z,sz.y)*2.05);
+    if(!window.S){window.S={c:ctr.clone(),d:want}}
+    S.c.lerp(ctr,0.08); S.d+=(want-S.d)*0.06;
+    const el=0.9, ov=new THREE.Vector3(Math.sin(ang)*Math.cos(el),Math.sin(el),Math.cos(ang)*Math.cos(el)).multiplyScalar(S.d).add(S.c);
+    const cu=TP.clone().addScaledVector(new THREE.Vector3(0.2,0.38,-1).normalize(),250);
+    const pos=ov.clone().lerp(cu,f.k), tg=S.c.clone().lerp(TP,f.k);
+    R.cam.position.copy(pos); R.cam.lookAt(tg); R.ctl.target.copy(tg); R.R.render(R.Sc,R.cam);
+    let s=R.STEPS[0][1];for(const [a,b] of R.STEPS) if(f.t>=a-1e-6) s=b;
+    if(f.lock) s='Язычок входит в прорезь — замок без клея';
+    if(f.back) s = f.t<0.001?'Снова плоский штамп':'Раскладываем обратно';
+    document.getElementById('cap').textContent=s;},[f,ang]);
+  await p.screenshot({path:`${D}/rec/f_${String(i).padStart(4,'0')}.png`});
+}
+console.log('frames',seq.length);await b.close()})();

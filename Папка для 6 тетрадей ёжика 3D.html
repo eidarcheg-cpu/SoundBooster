@@ -1315,10 +1315,12 @@ for (let i=0;i<n;i++){
 build();
 // ---- сборка ----
 const ease = x => x*x*(3-2*x), cl = x => Math.min(1,Math.max(0,x)), seg = (t,a,b) => ease(cl((t-a)/(b-a)));
-const PLAN = { tri:[.02,.18,180], dbl:[.02,.18,-180], rwall:[.30,.37,90], rflap:[.37,.44,90], lwall:[.46,.53,90], lflap:[.53,.62,90],
-  back:[.64,.70,90], topf:[.70,.77,90], fwall:[.79,.85,90], lid:[.85,.93,90], tab:[.94,.99,90] };
-const STEPS = [[0,'Плоский штамп'],[.02,'Складываем уголок: половина поворачивается на 90°'],[.19,'Кладём 6 тетрадей и конверт для грамоты'],[.30,'Правая стенка и клапан'],[.46,'Левая стенка и длинный клапан'],[.64,'Задняя стенка и верхний клапан'],[.79,'Передняя стенка и крышка'],[.94,'Язычок в прорезь'],[.995,'Папка собрана']];
-const OPEN = .79, CORNER = .19;
+const PLAN = { tri:[.02,.15,180], dbl:[.02,.15,-180], rwall:[.43,.48,90], rflap:[.48,.53,90], lwall:[.54,.59,90], lflap:[.59,.65,90],
+  back:[.66,.71,90], topf:[.71,.77,90], fwall:[.78,.84,90], lid:[.84,.92,90], tab:[.94,.99,90] };
+// укладка: 6 тетрадей по одной, последним — конверт для грамоты
+const DROP0 = .16, DROPSTEP = .032, DROPLEN = .045;
+const STEPS = [[0,'Плоский штамп'],[.02,'Складываем уголок: половина поворачивается на 90°'],[.16,'Кладём тетради по одной'],[DROP0+6*DROPSTEP,'Сверху — конверт для грамоты'],[.43,'Правая стенка и клапан'],[.54,'Левая стенка и длинный клапан'],[.66,'Задняя стенка и верхний клапан'],[.78,'Передняя стенка и крышка'],[.94,'Язычок в прорезь'],[.995,'Папка собрана']];
+const OPEN = .78, CORNER = .16;
 const box = new THREE.Box3(), up = new THREE.Vector3(0,1,0);
 let T = 1;
 function pose(t){
@@ -1332,7 +1334,10 @@ function pose(t){
     const axis = new THREE.Vector3(-o.dir[1],0,o.dir[0]).normalize();
     o.piv.quaternion.setFromAxisAngle(axis,rad);
   }
-  const k = seg(t,.20,.28); books.visible = t>.19; books.position.y = 320*(1-k);
+  books.visible = true; books.position.y = 0;
+  books.children.forEach((b2,i2)=>{ const t0 = DROP0+i2*DROPSTEP, kk = seg(t,t0,t0+DROPLEN);
+    if (b2.userData.y0===undefined) b2.userData.y0 = b2.position.y;
+    b2.visible = t>t0-.001; b2.position.y = b2.userData.y0 + 240*(1-kk); });
   pack.updateMatrixWorld(true);
   box.setFromObject(pack); const ctr = box.getCenter(new THREE.Vector3());
   pack.position.x -= ctr.x; pack.position.z -= ctr.z; pack.position.y -= box.min.y;

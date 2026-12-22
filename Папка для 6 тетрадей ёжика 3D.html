@@ -109,7 +109,7 @@ body.clean .ham{display:none}
     <button data-v="1.7">E · 1,7</button><button data-v="3">B · 3</button><button data-v="4">C · 4</button>
   </div>
   <label class="num">Одна тетрадь, мм<input id="nb" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" value="2.4"></label>
-  <p class="note">6 тетрадей 197 × 260 мм: Математика, По клеточкам и Учимся писать, каждая в 2 частях. 36 стр. офсет 80 г + обложка мелованная 200 г ≈ 2,14 мм, с запасом на скрепку 2,4 мм. Сверху конверт для грамоты 190 × 260 мм.</p>
+  <p class="note">6 тетрадей 197 × 260 мм: Математика, По клеточкам и Учимся писать, каждая в 2 частях. 36 стр. офсет 80 г + обложка мелованная 200 г ≈ 2,14 мм, с запасом на скрепку 2,4 мм. Сверху пустой конверт для грамоты 190 × 260 мм.</p>
   <div class="size big" id="size2"></div>
   <h2>Экран</h2>
   <div class="grid"><button id="clean">Чистый экран</button></div>
@@ -1260,34 +1260,18 @@ const coverTex = (i) => { const cv2 = document.createElement('canvas'); cv2.widt
   g.font = '800 110px Manrope,Arial,sans-serif'; g.fillText(names[i][0],520,400); g.font = '700 80px Manrope,Arial,sans-serif'; g.fillText(names[i][1],520,520);
   const t = new THREE.CanvasTexture(cv2); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
 const COV = [0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial({map:COVER_IMG[i]?imgTex(COVER_IMG[i]):coverTex(i),roughness:.55})), PAGE = new THREE.MeshStandardMaterial({color:lin(0xf6f3ea),roughness:.95});
-const envTex = () => { // конверт 190 × 260 вертикальный, окошко 163 × 242 R5 (по 13,5 мм с боков, 9 мм сверху/снизу)
+const envTex = () => { // пустой конверт 190 × 260, вертикальный: окошко 163 × 242 R5 (13,5 мм с боков, 9 мм сверху/снизу), сзади вверху выемка R20
   const k=4, W2=190*k, H2=260*k, cv2=document.createElement('canvas'); cv2.width=W2; cv2.height=H2; const g=cv2.getContext('2d');
-  g.fillStyle='#f7f5ef'; g.fillRect(0,0,W2,H2);                                   // белый картон конверта
+  g.fillStyle='rgb(236,226,208)'; g.fillRect(0,0,W2,H2);                            // лицевая сторона
   const wx=13.5*k, wy=9*k, ww=163*k, wh=242*k;
   g.save(); g.beginPath(); g.roundRect(wx,wy,ww,wh,5*k); g.clip();
-  const gr=g.createLinearGradient(0,wy,0,wy+wh); gr.addColorStop(0,'#e3f4fb'); gr.addColorStop(.55,'#fffbea'); gr.addColorStop(1,'#e6f5d8');
-  g.fillStyle=gr; g.fillRect(wx,wy,ww,wh);                                        // фон грамоты
-  for (let n2=0;n2<14;n2++){ g.fillStyle=['#ffd23c','#f39ab8','#9fd36b','#7cc6ef'][n2%4]; g.beginPath();
-    const ex=wx+(n2%2?ww-8*k:8*k), ey=wy+12*k+n2*(wh-24*k)/13; g.arc(ex,ey,3.2*k,0,7); g.fill(); }        // украшения по полям
+  g.fillStyle='rgb(214,200,176)'; g.fillRect(wx,wy,ww,wh);                          // задняя стенка изнутри
+  g.globalCompositeOperation='destination-out'; g.beginPath(); g.arc(W2/2,0,20*k,0,Math.PI); g.fill();   // выемка R20: сквозь неё видна тетрадь
   g.restore();
-  const fx=wx+7*k, fy=wy+7*k, fw=ww-14*k, fh=wh-14*k;                            // синяя пунктирная рамка, поле 7 мм
-  g.setLineDash([3*k,2*k]); g.strokeStyle='#2f6db5'; g.lineWidth=.9*k; g.beginPath(); g.roundRect(fx,fy,fw,fh,4*k); g.stroke(); g.setLineDash([]);
-  const cx=W2/2, T=(t,y,sz,col,w)=>{g.fillStyle=col; g.font=`${w||700} ${sz*k}px Manrope,Arial,sans-serif`; g.textAlign='center'; g.fillText(t,cx,y*k);};
-  g.textAlign='right'; g.fillStyle='#55634f'; g.font=`600 ${4.2*k}px Arial,sans-serif`; g.fillText('Дата: ________',fx+fw-5*k,fy+10*k);
-  T('ТЕТРАДЬ ЁЖИКА',52,9,'#2e9a4a',800);
-  T('ГРАМОТА',78,20,'#e0533d',800);
-  T('Молодец!',100,10,'#f0a01e',800);
-  T('Награждается',124,7,'#17231a',700);
-  g.strokeStyle='#17231a'; g.lineWidth=.4*k; g.beginPath(); g.moveTo(cx-55*k,142*k); g.lineTo(cx+55*k,142*k); g.stroke();
-  T('за успешное выполнение всех заданий',162,5.2,'#17231a',600);
-  T('«Тетради ёжика. Математика 5+. Часть 1»',172,5.2,'#17231a',700);
-  // ёжик-силуэт внизу
-  g.fillStyle='#9a7bd0'; g.beginPath(); g.ellipse(cx,212*k,26*k,17*k,0,Math.PI,0); g.fill();
-  for(let a2=0;a2<9;a2++){const an=Math.PI+a2*Math.PI/8; g.beginPath(); g.moveTo(cx+24*Math.cos(an-.12)*k,212*k+15*Math.sin(an-.12)*k); g.lineTo(cx+34*Math.cos(an)*k,212*k+25*Math.sin(an)*k); g.lineTo(cx+24*Math.cos(an+.12)*k,212*k+15*Math.sin(an+.12)*k); g.fill();}
-  g.fillStyle='#f3d7b5'; g.beginPath(); g.ellipse(cx+20*k,208*k,12*k,10*k,0,0,7); g.fill(); g.fillStyle='#17231a'; g.beginPath(); g.arc(cx+24*k,205*k,1.6*k,0,7); g.arc(cx+31*k,210*k,1.8*k,0,7); g.fill();
-  g.strokeStyle='rgba(0,0,0,.25)'; g.lineWidth=.5*k; g.beginPath(); g.roundRect(wx,wy,ww,wh,5*k); g.stroke();   // край окошка
+  g.strokeStyle='rgba(90,70,40,.35)'; g.lineWidth=.6*k; g.beginPath(); g.roundRect(wx,wy,ww,wh,5*k); g.stroke();  // край окошка
+  g.save(); g.beginPath(); g.roundRect(wx,wy,ww,wh,5*k); g.clip(); g.strokeStyle='rgba(90,70,40,.3)'; g.beginPath(); g.arc(W2/2,0,20*k,0,Math.PI); g.stroke(); g.restore();
   const t=new THREE.CanvasTexture(cv2); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; t.center.set(.5,.5); t.rotation=Math.PI/2; return t; };
-const ENVTOP = new THREE.MeshStandardMaterial({map:envTex(),roughness:.7}), ENVS = new THREE.MeshStandardMaterial({color:lin(0xe8e1cf),roughness:.8});
+const ENVTOP = new THREE.MeshStandardMaterial({map:envTex(),roughness:.8,alphaTest:.5}), ENVS = new THREE.MeshStandardMaterial({color:new THREE.Color('rgb(236,226,208)').convertSRGBToLinear(),roughness:.8});
 let books;
 function build(){
   calc();
@@ -1333,7 +1317,7 @@ build();
 const ease = x => x*x*(3-2*x), cl = x => Math.min(1,Math.max(0,x)), seg = (t,a,b) => ease(cl((t-a)/(b-a)));
 const PLAN = { tri:[.02,.18,180], dbl:[.02,.18,-180], rwall:[.30,.37,90], rflap:[.37,.44,90], lwall:[.46,.53,90], lflap:[.53,.62,90],
   back:[.64,.70,90], topf:[.70,.77,90], fwall:[.79,.85,90], lid:[.85,.93,90], tab:[.94,.99,90] };
-const STEPS = [[0,'Плоский штамп'],[.02,'Складываем уголок: половина поворачивается на 90°'],[.19,'Кладём 6 тетрадей и конверт с грамотой'],[.30,'Правая стенка и клапан'],[.46,'Левая стенка и длинный клапан'],[.64,'Задняя стенка и верхний клапан'],[.79,'Передняя стенка и крышка'],[.94,'Язычок в прорезь'],[.995,'Папка собрана']];
+const STEPS = [[0,'Плоский штамп'],[.02,'Складываем уголок: половина поворачивается на 90°'],[.19,'Кладём 6 тетрадей и конверт для грамоты'],[.30,'Правая стенка и клапан'],[.46,'Левая стенка и длинный клапан'],[.64,'Задняя стенка и верхний клапан'],[.79,'Передняя стенка и крышка'],[.94,'Язычок в прорезь'],[.995,'Папка собрана']];
 const OPEN = .79, CORNER = .19;
 const box = new THREE.Box3(), up = new THREE.Vector3(0,1,0);
 let T = 1;
